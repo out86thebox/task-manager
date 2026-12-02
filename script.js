@@ -75,8 +75,31 @@ function addTask(event) {
    DISPLAY TASKS
 ========================= */
 
+/* =========================
+   UPDATE TASK COUNTER
+========================= */
+
+function updateTaskCounter() {
+    const total = tasks.length;
+
+    const completed = tasks.filter(function(task) {
+        return task.completed;
+    }).length;
+
+    const remaining = total - completed;
+
+    document.getElementById("totalCount").textContent = total;
+
+    document.getElementById("completedCount").textContent = completed;
+
+    document.getElementById("remainingCount").textContent = remaining;
+}
+
+
 function displayTasks() {
+    updateTaskCounter();
     taskList.replaceChildren();
+
 
     tasks.forEach(function(task) {
         const li = document.createElement("li");

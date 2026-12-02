@@ -281,3 +281,48 @@ input:focus-visible {
         flex-direction: column;
     }
 }
+
+/* =========================
+   TASK COUNTER
+========================= */
+
+.task-counter {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.counter-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 15px 5px;
+    background-color: #e8eef5;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.counter-item span:first-child {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.counter-item span:last-child {
+    font-size: 12px;
+    font-weight: bold;
+    color: #444;
+}
+
+#totalCount {
+    color: #2563eb;
+}
+
+#completedCount {
+    color: #15803d;
+}
+
+#remainingCount {
+    color: #c2410c;
+}
