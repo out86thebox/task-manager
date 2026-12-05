@@ -152,7 +152,7 @@ input:focus-visible {
 
 .task-counter {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin-top: 25px;
 }
@@ -199,7 +199,13 @@ input:focus-visible {
 .counter-item:has(#remainingCount) {
     border-color: var(--neon-yellow);
 }
+#deletedCount {
+    color: var(--neon-pink);
+}
 
+.counter-item:has(#deletedCount) {
+    border-color: var(--neon-pink);
+}
 /* =========================
    TASK LIST
 ========================= */
@@ -353,7 +359,6 @@ input:focus-visible {
         transition: none;
     }
 }
-
 /* =========================
    MOBILE LAYOUT
 ========================= */
@@ -369,5 +374,9 @@ input:focus-visible {
 
     .task-input {
         flex-direction: column;
+    }
+
+    .task-counter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
