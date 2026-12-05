@@ -11,6 +11,7 @@ const taskList = document.getElementById("taskList");
 const taskError = document.getElementById("taskError");
 
 const STORAGE_KEY = "tasks";
+const DELETED_STORAGE_KEY = "deletedCount";
 const EXPLOSION_TIME = 550;
 const PARTICLE_TIME = 850;
 
@@ -23,6 +24,7 @@ const particleColors = [
 ];
 
 let tasks = [];
+let deletedCount = 0;
 const deletingTasks = new Set();
 
 /* =========================
@@ -79,20 +81,18 @@ function addTask(event) {
    UPDATE TASK COUNTER
 ========================= */
 
+
 function updateTaskCounter() {
     const total = tasks.length;
 
-    const completed = tasks.filter(function(task) {
-        return task.completed;
-    }).length;
+    const completed = tasks.filter(task => task.completed).length;
 
     const remaining = total - completed;
 
     document.getElementById("totalCount").textContent = total;
-
     document.getElementById("completedCount").textContent = completed;
-
     document.getElementById("remainingCount").textContent = remaining;
+    document.getElementById("deletedCount").textContent = deletedCount;
 }
 
 
@@ -228,6 +228,7 @@ function createParticles(element) {
    DELETE TASK WITH EXPLOSION
 ========================= */
 
+
 function explodeTask(id, element, button) {
     if (deletingTasks.has(id)) {
         return;
@@ -248,14 +249,20 @@ function explodeTask(id, element, button) {
     const delay = reduceMotion ? 0 : EXPLOSION_TIME;
 
     setTimeout(function() {
-        tasks = tasks.filter(function(task) {
-            return task.id !== id;
-        });
+        const previousTotal = tasks.length;
+
+        tasks = tasks.filter(task => task.id !== id);
+
+        // Only count tasks that were actually deleted
+        deletedCount += previousTotal - tasks.length;
 
         deletingTasks.delete(id);
+
         updateTasks();
     }, delay);
 }
+
+
 
 /* =========================
    LOCAL STORAGE
@@ -267,6 +274,12 @@ function saveTasks() {
             STORAGE_KEY,
             JSON.stringify(tasks)
         );
+
+        localStorage.setItem(
+            DELETED_STORAGE_KEY,
+            String(deletedCount)
+        );
+
     } catch (error) {
         console.error("Could not save tasks:", error);
     }
@@ -283,6 +296,18 @@ function loadTasks() {
                 tasks = loadedTasks;
             }
         }
+
+        const savedDeletedCount = Number(
+            localStorage.getItem(DELETED_STORAGE_KEY)
+        );
+
+        if (
+            Number.isSafeInteger(savedDeletedCount) &&
+            savedDeletedCount >= 0
+        ) {
+            deletedCount = savedDeletedCount;
+        }
+
     } catch (error) {
         console.error("Could not load tasks:", error);
     }
@@ -295,11 +320,12 @@ function updateTasks() {
     displayTasks();
 }
 
+
 /* =========================
    EVENT LISTENERS
 ========================= */
 
-// Form submission handles button clicks and Enter
+// Handle button clicks and Enter
 taskForm.addEventListener("submit", addTask);
 
 // Hide the warning when typing begins
