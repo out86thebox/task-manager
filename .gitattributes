@@ -1,0 +1,7 @@
+# Automatically normalize text files
+* text=auto
+
+# Use consistent line endings for web development
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
