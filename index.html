@@ -19,12 +19,48 @@
         <section class="list-manager" aria-label="List management">
             <label for="listSelect">My Lists</label>
             <div class="list-actions">
-                <select id="listSelect">
-                    <option value="default">My Stuffs</option>
-                </select>
-                <button id="deleteListBtn" class="delete-btn" type="button" disabled
-                    aria-describedby="listHint">Delete List</button>
-            </div>
+    <select id="listSelect">
+        <option value="default">My Stuffs</option>
+    </select>
+
+    <button id="renameListBtn" type="button">
+        Rename
+    </button>
+
+    <button
+        id="deleteListBtn"
+        class="delete-btn"
+        type="button"
+        aria-describedby="listHint"
+        disabled
+    >
+        Delete List
+    </button>
+</div>
+
+<form id="renameForm" novalidate hidden>
+    <label for="renameInput">Rename List</label>
+
+ <input
+        type="text"
+        id="renameInput"
+        placeholder="Enter a new name..."
+        aria-describedby="renameError"
+        autocomplete="off"
+        required
+    >
+<button id="saveRenameBtn" type="submit">
+        Save Name
+    </button>
+
+    <button id="cancelRenameBtn" type="button">
+        Cancel
+    </button>
+
+    <p id="renameError" role="alert" hidden>
+        this is still empty dummy
+    </p>
+</form>
             <p id="listHint" class="hint" hidden>Keep at least one list.</p>
             <form id="listForm" novalidate>
                 <input type="text" id="listInput" name="listName"
