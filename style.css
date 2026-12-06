@@ -213,3 +213,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     #listForm, .task-input, .list-actions { grid-template-columns: minmax(0, 1fr); }
     .task-counter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+#listInput {
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--neon-blue);
+    border-radius: var(--radius);
+    padding: 12px;
+    width: 100%;
+    font: inherit;
+}
