@@ -1,73 +1,64 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="description" content="Organize tasks, manage lists, and track your productivity.">
     <title>Get Stuff Done</title>
-
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
-        <h1>Get Stuff Done</h1>
+        <header>
+            <h1>Get Stuff Done</h1>
+            <p class="subtitle">Add your stuff, and get it done!</p>
+        </header>
 
-        <p class="subtitle">
-            Add your stuff, and get it done!
-        </p>
+        <!-- List management -->
+        <section class="list-manager" aria-label="List management">
+            <label for="listSelect">My Lists</label>
+            <div class="list-actions">
+                <select id="listSelect">
+                    <option value="default">My Stuffs</option>
+                </select>
+                <button id="deleteListBtn" class="delete-btn" type="button" disabled
+                    aria-describedby="listHint">Delete List</button>
+            </div>
+            <p id="listHint" class="hint" hidden>Keep at least one list.</p>
+            <form id="listForm" novalidate>
+                <input type="text" id="listInput" name="listName"
+                    placeholder="Enter a new list name..." aria-label="New list name"
+                    aria-describedby="listError" autocomplete="off" required>
+                <button id="addListBtn" type="submit">+ New List</button>
+                <p id="listError" role="alert" hidden>this is still empty dummy</p>
+            </form>
+        </section>
 
-        <form id="taskForm" class="task-input">
+        <!-- Task creation -->
+        <form id="taskForm" class="task-input" novalidate>
             <label for="taskInput">New Stuff</label>
-
-            <input
-                type="text"
-                id="taskInput"
-                placeholder="Enter something here..."
-                aria-describedby="taskError"
-            >
-
-            <button id="addTaskBtn" type="submit">
-                Add Stuff
-            </button>
-
-            <p id="taskError" role="alert" hidden>
-                this is still empty dummy
-            </p>
+            <input type="text" id="taskInput" name="taskName"
+                placeholder="Enter something here..." aria-describedby="taskError"
+                autocomplete="off" required>
+            <button id="addTaskBtn" type="submit">Add Stuff</button>
+            <p id="taskError" role="alert" hidden>this is still empty dummy</p>
         </form>
+        <p id="storageError" role="alert" hidden></p>
 
-        
+        <!-- Statistics -->
+        <section class="task-counter" aria-label="Task statistics" aria-live="polite">
+            <div class="counter-item"><span id="totalCount">0</span><span>Total</span></div>
+            <div class="counter-item"><span id="completedCount">0</span><span>Completed</span></div>
+            <div class="counter-item"><span id="remainingCount">0</span><span>Remaining</span></div>
+            <div class="counter-item"><span id="deletedCount">0</span><span>Deleted</span></div>
+        </section>
 
-<div class="task-counter" aria-live="polite">
-    <div class="counter-item">
-        <span id="totalCount">0</span>
-        <span>Total</span>
-    </div>
-
-    <div class="counter-item">
-        <span id="completedCount">0</span>
-        <span>Completed</span>
-    </div>
-
-    <div class="counter-item">
-        <span id="remainingCount">0</span>
-        <span>Remaining</span>
-    </div>
-
-    <div class="counter-item">
-        <span id="deletedCount">0</span>
-        <span>Deleted</span>
-    </div>
-</div>
-
-
-<h2>My Stuffs</h2>
-
-
-        <ul id="taskList"></ul>
+        <section aria-labelledby="activeListName">
+            <h2 id="activeListName">My Stuffs</h2>
+            <ul id="taskList"></ul>
+        </section>
     </main>
-
     <script src="script.js"></script>
 </body>
 </html>
