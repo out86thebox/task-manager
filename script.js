@@ -17,6 +17,11 @@ const totalCountElement = document.getElementById("totalCount");
 const completedCountElement = document.getElementById("completedCount");
 const remainingCountElement = document.getElementById("remainingCount");
 const deletedCountElement = document.getElementById("deletedCount");
+const renameListBtn = document.getElementById("renameListBtn");
+const renameForm = document.getElementById("renameForm");
+const renameInput = document.getElementById("renameInput");
+const renameError = document.getElementById("renameError");
+const cancelRenameBtn = document.getElementById("cancelRenameBtn");
 
 /* 02. Settings and state */
 const STORAGE_KEYS = {
@@ -56,16 +61,39 @@ function clearError(input, errorElement) {
     errorElement.hidden = true;
     input.removeAttribute("aria-invalid");
 }
+function showInputError(input, errorElement, message) {
+    errorElement.textContent = message;
+    errorElement.hidden = false;
+
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+}
+
 function validateInput(input, errorElement) {
     const value = input.value.trim();
+
     if (!value) {
-        errorElement.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        input.focus();
+        showInputError(
+            input,
+            errorElement,
+            "this is still empty dummy"
+        );
+
         return null;
     }
+
     clearError(input, errorElement);
+
     return value;
+}
+
+function isDuplicateListName(name, excludedId = null) {
+    const normalizedName = name.trim().toLowerCase();
+
+    return lists.some(list =>
+        list.id !== excludedId &&
+        list.name.trim().toLowerCase() === normalizedName
+    );
 }
 function showStorageError(message) {
     storageError.textContent = message;
@@ -75,31 +103,120 @@ function showStorageError(message) {
 /* 04. List management */
 function addList(event) {
     event.preventDefault();
+
+    if (!storageWritable) return;
+
     const name = validateInput(listInput, listError);
+
     if (!name) return;
+
+    if (isDuplicateListName(name)) {
+        showInputError(
+            listInput,
+            listError,
+            "Trying to stay organized. DO BETTER."
+        );
+
+        return;
+    }
+
     const list = createList(name);
-    lists.push(list);
+    const nextLists = [...lists, list];
+
+    if (!saveTasks(nextLists, list.id)) return;
+
+    lists = nextLists;
     listInput.value = "";
+
     switchList(list.id);
+
     taskInput.focus();
 }
+
 function switchList(id) {
     if (!lists.some(list => list.id === id)) {
         listSelect.value = activeListId;
         return;
     }
+
+    closeRenameForm();
+
     activeListId = id;
     taskInput.value = "";
+
     clearError(taskInput, taskError);
     clearError(listInput, listError);
+
     updateApp();
+}
+
+// Open the rename form
+function openRenameForm() {
+    const list = getActiveList();
+
+    if (!list || !storageWritable) return;
+
+    renameInput.value = list.name;
+
+    clearError(renameInput, renameError);
+
+    renameForm.hidden = false;
+
+    renameInput.focus();
+    renameInput.select();
+}
+
+// Close the rename form
+function closeRenameForm() {
+    renameForm.hidden = true;
+    renameInput.value = "";
+
+    clearError(renameInput, renameError);
+}
+
+// Save the renamed list
+function renameList(event) {
+    event.preventDefault();
+
+    const list = getActiveList();
+
+    if (!list || !storageWritable) return;
+
+    const name = validateInput(renameInput, renameError);
+
+    if (!name) return;
+
+    if (isDuplicateListName(name, list.id)) {
+        showInputError(
+            renameInput,
+            renameError,
+            "Trying to stay organized. DO BETTER."
+        );
+
+        return;
+    }
+
+    const nextLists = lists.map(item =>
+        item.id === list.id
+            ? { ...item, name }
+            : item
+    );
+
+    if (!saveTasks(nextLists, activeListId)) return;
+
+    lists = nextLists;
+
+    closeRenameForm();
+    displayLists();
+
+    renameListBtn.focus();
 }
 function deleteList() {
     const list = getActiveList();
     if (!list || lists.length <= 1 || !storageWritable) return;
     const confirmed = window.confirm(
-        `Delete "${list.name}" and its ${list.tasks.length} current task(s)?\n\n` +
-        "Its deleted-task history will also be removed. This cannot be undone in the app."
+        `Really? Delete "${list.name}" and its ${list.tasks.length} current task(s)?\n\n` +
+        "Its deleted-task history will also be removed. This cannot be undone in the app. You silly goose, you should back up your data if you want to keep it."
     );
     if (!confirmed) return;
 
@@ -108,7 +225,8 @@ function deleteList() {
     const nextId = remaining[0].id;
     if (!saveTasks(remaining, nextId)) return;
     lists = remaining;
-    activeListId = nextId;
+activeListId = nextId;
+closeRenameForm();
     taskInput.value = "";
     clearError(taskInput, taskError);
     clearError(listInput, listError);
@@ -128,6 +246,7 @@ function displayLists() {
     listSelect.value = activeListId;
     activeListName.textContent = getActiveList().name;
     deleteListBtn.disabled = lists.length <= 1 || !storageWritable;
+renameListBtn.disabled = !storageWritable;
     listHint.hidden = lists.length > 1;
 }
 
@@ -325,12 +444,50 @@ function updateApp() {
 }
 function init() {
     loadTasks();
+
+    // List management
     listForm.addEventListener("submit", addList);
-    listSelect.addEventListener("change", () => switchList(listSelect.value));
+
+    listSelect.addEventListener("change", () => {
+        switchList(listSelect.value);
+    });
+
     deleteListBtn.addEventListener("click", deleteList);
-    listInput.addEventListener("input", () => clearError(listInput, listError));
+
+    listInput.addEventListener("input", () => {
+        clearError(listInput, listError);
+    });
+
+    // List renaming
+    renameListBtn.addEventListener("click", openRenameForm);
+
+    renameForm.addEventListener("submit", renameList);
+
+    cancelRenameBtn.addEventListener("click", () => {
+        closeRenameForm();
+        renameListBtn.focus();
+    });
+
+    renameInput.addEventListener("input", () => {
+        clearError(renameInput, renameError);
+    });
+
+    renameForm.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeRenameForm();
+            renameListBtn.focus();
+        }
+    });
+
+    // Task management
     taskForm.addEventListener("submit", addTask);
-    taskInput.addEventListener("input", () => clearError(taskInput, taskError));
+
+    taskInput.addEventListener("input", () => {
+        clearError(taskInput, taskError);
+    });
+
     updateApp();
 }
+
 init();
