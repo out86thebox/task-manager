@@ -1,169 +1,64 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <!-- Document configuration -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Page information -->
+    <meta name="description" content="Organize tasks, manage lists, and track your productivity.">
     <title>Get Stuff Done</title>
-    <meta
-        name="description"
-        content="Organize your tasks, manage multiple lists, and track your productivity."
-    >
-
-    <!-- Favicon and stylesheet -->
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
     <main class="container">
-
-        <!-- ======================================
-             01. APPLICATION HEADER
-        ======================================= -->
-
         <header>
             <h1>Get Stuff Done</h1>
-
-            <p class="subtitle">
-                Add your stuff, and get it done!
-            </p>
+            <p class="subtitle">Add your stuff, and get it done!</p>
         </header>
 
-
-        <!-- ======================================
-             02. LIST MANAGEMENT
-        ======================================= -->
-
+        <!-- List management -->
         <section class="list-manager" aria-label="List management">
-
-            <!-- Select an existing list -->
             <label for="listSelect">My Lists</label>
-
-            <select id="listSelect">
-                <option value="default">My Stuffs</option>
-            </select>
-
-            <!-- Create a new list -->
+            <div class="list-actions">
+                <select id="listSelect">
+                    <option value="default">My Stuffs</option>
+                </select>
+                <button id="deleteListBtn" class="delete-btn" type="button" disabled
+                    aria-describedby="listHint">Delete List</button>
+            </div>
+            <p id="listHint" class="hint" hidden>Keep at least one list.</p>
             <form id="listForm" novalidate>
-
-                <input
-                    type="text"
-                    id="listInput"
-                    name="listName"
-                    placeholder="Enter a new list name..."
-                    aria-label="New list name"
-                    aria-describedby="listError"
-                    autocomplete="off"
-                    required
-                >
-
-                <button id="addListBtn" type="submit">
-                    + New List
-                </button>
-
-                <p id="listError" role="alert" hidden>
-                    this is still empty dummy
-                </p>
-
+                <input type="text" id="listInput" name="listName"
+                    placeholder="Enter a new list name..." aria-label="New list name"
+                    aria-describedby="listError" autocomplete="off" required>
+                <button id="addListBtn" type="submit">+ New List</button>
+                <p id="listError" role="alert" hidden>this is still empty dummy</p>
             </form>
-
         </section>
 
-
-        <!-- ======================================
-             03. TASK CREATION
-        ======================================= -->
-
+        <!-- Task creation -->
         <form id="taskForm" class="task-input" novalidate>
-
             <label for="taskInput">New Stuff</label>
-
-            <input
-                type="text"
-                id="taskInput"
-                name="taskName"
-                placeholder="Enter something here..."
-                aria-describedby="taskError"
-                autocomplete="off"
-                required
-            >
-
-            <button id="addTaskBtn" type="submit">
-                Add Stuff
-            </button>
-
-            <p id="taskError" role="alert" hidden>
-                this is still empty dummy
-            </p>
-
+            <input type="text" id="taskInput" name="taskName"
+                placeholder="Enter something here..." aria-describedby="taskError"
+                autocomplete="off" required>
+            <button id="addTaskBtn" type="submit">Add Stuff</button>
+            <p id="taskError" role="alert" hidden>this is still empty dummy</p>
         </form>
+        <p id="storageError" role="alert" hidden></p>
 
-
-        <!-- ======================================
-             04. TASK STATISTICS
-        ======================================= -->
-
-        <section
-            class="task-counter"
-            aria-label="Task statistics"
-            aria-live="polite"
-        >
-
-            <!-- Total tasks -->
-            <div class="counter-item">
-                <span id="totalCount">0</span>
-                <span>Total</span>
-            </div>
-
-            <!-- Completed tasks -->
-            <div class="counter-item">
-                <span id="completedCount">0</span>
-                <span>Completed</span>
-            </div>
-
-            <!-- Remaining tasks -->
-            <div class="counter-item">
-                <span id="remainingCount">0</span>
-                <span>Remaining</span>
-            </div>
-
-            <!-- Deleted tasks -->
-            <div class="counter-item">
-                <span id="deletedCount">0</span>
-                <span>Deleted</span>
-            </div>
-
+        <!-- Statistics -->
+        <section class="task-counter" aria-label="Task statistics" aria-live="polite">
+            <div class="counter-item"><span id="totalCount">0</span><span>Total</span></div>
+            <div class="counter-item"><span id="completedCount">0</span><span>Completed</span></div>
+            <div class="counter-item"><span id="remainingCount">0</span><span>Remaining</span></div>
+            <div class="counter-item"><span id="deletedCount">0</span><span>Deleted</span></div>
         </section>
-
-
-        <!-- ======================================
-             05. ACTIVE TASK LIST
-        ======================================= -->
 
         <section aria-labelledby="activeListName">
-
             <h2 id="activeListName">My Stuffs</h2>
-
-            <!-- Tasks are generated by JavaScript -->
             <ul id="taskList"></ul>
-
         </section>
-
     </main>
-
-
-    <!-- ==========================================
-         06. APPLICATION JAVASCRIPT
-    =========================================== -->
-
     <script src="script.js"></script>
-
 </body>
-
 </html>

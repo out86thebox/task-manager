@@ -1,50 +1,22 @@
-
-/* ==================================================
-   GET STUFF DONE
-   Application Stylesheet
-================================================== */
-
-
-/* ==================================================
-   01. THEME VARIABLES
-================================================== */
-
+/* 01. Theme */
 :root {
     color-scheme: dark;
-
-    /* Background colors */
     --background: #0b0d12;
     --container: #161922;
-
-    /* Text colors */
     --text: #f4f5fa;
     --muted-text: #a1a6b6;
-
-    /* Accent colors */
     --neon-green: #c6ff00;
     --neon-blue: #36e7ff;
     --neon-pink: #ff3b91;
     --neon-yellow: #ffb800;
-
-    /* Layout */
     --radius: 8px;
     --gap: 10px;
-
-    /* Transitions */
     --transition: 0.2s ease;
 }
 
-
-/* ==================================================
-   02. GLOBAL STYLES
-================================================== */
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
+/* 02. Global layout */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
     margin: 0;
     padding: 40px 20px;
@@ -52,249 +24,108 @@ body {
     background: var(--background);
     color: var(--text);
 }
-
-[hidden] {
-    display: none !important;
-}
-
-
-/* ==================================================
-   03. APPLICATION CONTAINER
-================================================== */
-
 .container {
     max-width: 500px;
     margin: 0 auto;
     padding: 25px;
-
     background: var(--container);
     border: 1px solid var(--neon-blue);
     border-radius: 12px;
-
     box-shadow: 0 0 20px #36e7ff20;
 }
+h1, .subtitle { text-align: center; }
+h1 { color: var(--neon-green); }
+.subtitle, .hint { color: var(--muted-text); }
+.hint { margin: 0; font-size: 12px; }
+#activeListName { color: var(--neon-blue); overflow-wrap: anywhere; }
 
-h1,
-.subtitle {
-    text-align: center;
-}
-
-h1 {
-    color: var(--neon-green);
-}
-
-.subtitle {
-    color: var(--muted-text);
-}
-
-#activeListName {
-    color: var(--neon-blue);
-    overflow-wrap: anywhere;
-}
-
-
-/* ==================================================
-   04. SHARED FORM CONTROLS
-================================================== */
-
-#taskInput,
-#listInput,
-#listSelect {
+/* 03. Forms and list management */
+#taskInput, #listInput, #listSelect {
     width: 100%;
     min-width: 0;
     padding: 12px;
-
     font: inherit;
-
     background: var(--background);
     color: var(--text);
-
     border: 1px solid var(--neon-blue);
     border-radius: var(--radius);
 }
-
-#taskInput::placeholder,
-#listInput::placeholder {
-    color: var(--muted-text);
-}
-
-.task-input label,
-.list-manager label {
-    color: var(--neon-blue);
-    font-weight: bold;
-}
-
-
-/* ==================================================
-   05. LIST MANAGEMENT
-================================================== */
-
+#taskInput::placeholder, #listInput::placeholder { color: var(--muted-text); }
+.task-input label, .list-manager label { color: var(--neon-blue); font-weight: bold; }
 .list-manager {
     display: grid;
     gap: var(--gap);
-
     margin-top: 25px;
     padding-bottom: 20px;
-
     border-bottom: 1px solid var(--neon-blue);
 }
-
-#listSelect {
-    cursor: pointer;
-}
-
-#listForm {
+#listSelect { cursor: pointer; }
+#listForm, .task-input, .list-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--gap);
 }
-
-
-/* ==================================================
-   06. TASK INPUT
-================================================== */
-
-.task-input {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--gap);
-
-    margin-top: 25px;
-}
-
-.task-input label {
-    grid-column: 1 / -1;
-}
-
-
-/* ==================================================
-   07. VALIDATION MESSAGES
-================================================== */
-
-#taskError,
-#listError {
-    grid-column: 1 / -1;
-
+.task-input { margin-top: 25px; }
+.task-input label, #taskError, #listError { grid-column: 1 / -1; }
+#taskError, #listError, #storageError {
     margin: 0;
-
     color: var(--neon-pink);
     font-weight: bold;
-
     overflow-wrap: anywhere;
 }
+#storageError { margin-top: 15px; }
 
-
-/* ==================================================
-   08. BUTTONS
-================================================== */
-
+/* 04. Buttons */
 button {
     font: inherit;
     font-weight: bold;
-
     border-radius: var(--radius);
     cursor: pointer;
-
-    transition:
-        background-color var(--transition),
-        color var(--transition),
-        box-shadow var(--transition);
+    transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
 }
-
-/* Primary action buttons */
-
-#addTaskBtn,
-#addListBtn {
+#addTaskBtn, #addListBtn {
     padding: 12px 16px;
-
     background: var(--neon-green);
     color: var(--background);
-
     border: 1px solid var(--neon-green);
-
     white-space: nowrap;
 }
-
-#addTaskBtn:hover,
-#addListBtn:hover {
-    box-shadow: 0 0 15px var(--neon-green);
-}
-
-/* Delete button */
-
+#addTaskBtn:hover:not(:disabled), #addListBtn:hover:not(:disabled) { box-shadow: 0 0 15px var(--neon-green); }
 .delete-btn {
     padding: 8px 12px;
-
     background: transparent;
     color: var(--neon-pink);
-
     border: 1px solid var(--neon-pink);
 }
-
 .delete-btn:hover:not(:disabled) {
     background: var(--neon-pink);
     color: var(--background);
-
     box-shadow: 0 0 12px var(--neon-pink);
 }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Disabled buttons */
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-
-/* ==================================================
-   09. TASK COUNTERS
-================================================== */
-
+/* 05. Statistics */
 .task-counter {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--gap);
-
     margin-top: 25px;
 }
-
 .counter-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 5px;
-
     min-width: 0;
     padding: 15px 5px;
-
     background: var(--background);
-
     border: 1px solid var(--counter-color, var(--neon-blue));
     border-radius: var(--radius);
-
     text-align: center;
 }
-
-/* Counter colors */
-
-.counter-item:has(#totalCount) {
-    --counter-color: var(--neon-blue);
-}
-
-.counter-item:has(#completedCount) {
-    --counter-color: var(--neon-green);
-}
-
-.counter-item:has(#remainingCount) {
-    --counter-color: var(--neon-yellow);
-}
-
-.counter-item:has(#deletedCount) {
-    --counter-color: var(--neon-pink);
-}
-
-/* Counter numbers */
-
+.counter-item:has(#completedCount) { --counter-color: var(--neon-green); }
+.counter-item:has(#remainingCount) { --counter-color: var(--neon-yellow); }
+.counter-item:has(#deletedCount) { --counter-color: var(--neon-pink); }
 .counter-item span:first-child {
     color: var(--counter-color, var(--neon-blue));
     font-size: 28px;
@@ -302,9 +133,6 @@ button:disabled {
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
-
-/* Counter labels */
-
 .counter-item span:last-child {
     color: var(--muted-text);
     font-size: 12px;
@@ -312,216 +140,76 @@ button:disabled {
     overflow-wrap: anywhere;
 }
 
-
-/* ==================================================
-   10. TASK LIST
-================================================== */
-
-#taskList {
-    list-style: none;
-    padding: 0;
-}
-
+/* 06. Task list */
+#taskList { list-style: none; padding: 0; }
 #taskList li {
     display: flex;
     align-items: center;
     gap: var(--gap);
-
     padding: 12px;
     margin-bottom: 10px;
-
     background: var(--background);
-
     border: 1px solid var(--neon-blue);
     border-radius: var(--radius);
 }
-
-.task-text {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-/* Task checkboxes */
-
+.task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #taskList input[type="checkbox"] {
     flex: 0 0 auto;
-
     width: 18px;
     height: 18px;
-
     cursor: pointer;
     accent-color: var(--neon-green);
 }
+.completed { color: var(--muted-text); text-decoration: line-through; }
+#taskList li:has(input:checked) { border-color: var(--neon-green); }
 
-/* Completed tasks */
-
-.completed {
-    color: var(--muted-text);
-    text-decoration: line-through;
-}
-
-#taskList li:has(input:checked) {
-    border-color: var(--neon-green);
-}
-
-
-/* ==================================================
-   11. EXPLOSION EFFECTS
-================================================== */
-
-#taskList li.exploding {
-    pointer-events: none;
-    animation: taskExplosion 550ms ease-in forwards;
-}
-
-/* Shared explosion properties */
-
-.explosion-particle,
-.explosion-flash {
-    position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-/* Explosion particles */
-
+/* 07. Explosion effects */
+#taskList li.exploding { pointer-events: none; animation: taskExplosion 550ms ease-in forwards; }
+.explosion-particle, .explosion-flash { position: fixed; border-radius: 50%; pointer-events: none; }
 .explosion-particle {
     width: 16px;
     height: 16px;
-
     background: var(--particle-color, var(--neon-green));
-
     z-index: 9999;
     animation: particleBurst 850ms ease-out forwards;
 }
-
-/* Explosion flash */
-
 .explosion-flash {
     width: 30px;
     height: 30px;
-
     background: var(--neon-yellow);
-
-    box-shadow:
-        0 0 20px 12px var(--neon-green),
-        0 0 40px 20px var(--neon-pink);
-
+    box-shadow: 0 0 20px 12px var(--neon-green), 0 0 40px 20px var(--neon-pink);
     z-index: 9998;
     animation: explosionFlash 300ms ease-out forwards;
 }
-
-
-/* ==================================================
-   12. ANIMATION KEYFRAMES
-================================================== */
-
 @keyframes taskExplosion {
-    0% {
-        transform: scale(1) rotate(0deg);
-        opacity: 1;
-    }
-
-    20% {
-        transform: scale(1.08) rotate(-4deg);
-    }
-
-    40% {
-        transform: scale(1.15) rotate(4deg);
-        opacity: 1;
-    }
-
-    70% {
-        transform: scale(1.25) rotate(-3deg);
-        opacity: 0.6;
-    }
-
-    100% {
-        transform: scale(0.2) rotate(8deg);
-        opacity: 0;
-    }
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    20% { transform: scale(1.08) rotate(-4deg); }
+    40% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+    70% { transform: scale(1.25) rotate(-3deg); opacity: 0.6; }
+    100% { transform: scale(0.2) rotate(8deg); opacity: 0; }
 }
-
 @keyframes particleBurst {
-    0% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-    }
-
-    35% {
-        opacity: 1;
-    }
-
-    100% {
-        transform:
-            translate(
-                calc(-50% + var(--x)),
-                calc(-50% + var(--y))
-            )
-            rotate(360deg)
-            scale(0.2);
-
-        opacity: 0;
-    }
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    35% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(360deg) scale(0.2); opacity: 0; }
 }
-
 @keyframes explosionFlash {
-    from {
-        transform: translate(-50%, -50%) scale(0.5);
-        opacity: 1;
-    }
-
-    to {
-        transform: translate(-50%, -50%) scale(2);
-        opacity: 0;
-    }
+    from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    to { transform: translate(-50%, -50%) scale(2); opacity: 0; }
 }
 
-
-/* ==================================================
-   13. ACCESSIBILITY
-================================================== */
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+/* 08. Accessibility and responsive layout */
+button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 3px solid var(--neon-yellow);
     outline-offset: 3px;
 }
-
 @media (prefers-reduced-motion: reduce) {
-    #taskList li.exploding,
-    .explosion-particle,
-    .explosion-flash {
-        animation: none;
-    }
-
-    button {
-        transition: none;
-    }
+    #taskList li.exploding, .explosion-particle, .explosion-flash { animation: none; }
+    button { transition: none; }
 }
-
-
-/* ==================================================
-   14. RESPONSIVE MOBILE LAYOUT
-================================================== */
-
 @media (max-width: 480px) {
-    body {
-        padding: 20px 10px;
-    }
-
-    .container {
-        padding: 15px;
-    }
-
-    #listForm,
-    .task-input {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .task-counter {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    body { padding: 20px 10px; }
+    .container { padding: 15px; }
+    #listForm, .task-input, .list-actions { grid-template-columns: minmax(0, 1fr); }
+    .task-counter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
