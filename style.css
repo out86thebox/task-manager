@@ -207,7 +207,71 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 .completed { color: var(--muted-text); text-decoration: line-through; }
 #taskList li:has(input:checked) { border-color: var(--neon-green); }
+/* Task editing */
 
+.edit-btn,
+.cancel-edit-btn {
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--neon-blue);
+    border: 1px solid var(--neon-blue);
+}
+
+.edit-btn:hover:not(:disabled),
+.cancel-edit-btn:hover:not(:disabled) {
+    background: var(--neon-blue);
+    color: var(--background);
+    box-shadow: 0 0 12px var(--neon-blue);
+}
+
+.task-edit-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    width: 100%;
+    min-width: 0;
+}
+
+.task-edit-input {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    font: inherit;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--neon-blue);
+    border-radius: var(--radius);
+}
+
+.save-edit-btn {
+    padding: 8px 12px;
+    background: var(--neon-green);
+    color: var(--background);
+    border: 1px solid var(--neon-green);
+}
+
+.save-edit-btn:hover:not(:disabled) {
+    box-shadow: 0 0 15px var(--neon-green);
+}
+
+.task-edit-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--neon-pink);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    #taskList li {
+        flex-wrap: wrap;
+    }
+
+    .task-text {
+        flex-basis: 60%;
+    }
+}
 /* 07. Explosion effects */
 #taskList li.exploding { pointer-events: none; animation: taskExplosion 550ms ease-in forwards; }
 .explosion-particle, .explosion-flash { position: fixed; border-radius: 50%; pointer-events: none; }

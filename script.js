@@ -287,7 +287,134 @@ function deleteTask(listId, taskId, element, button, checkbox) {
     element.classList.add("exploding");
     removeAfterAnimation(element, EXPLOSION_TIME);
 }
+// Save an edited task
+function editTask(listId, taskId, newText) {
+    if (!storageWritable) return false;
 
+    const list = lists.find(item => item.id === listId);
+    const task = list?.tasks.find(item => item.id === taskId);
+
+    if (!task) return false;
+
+    const text = newText.trim();
+
+    if (!text) return false;
+
+    const nextLists = lists.map(item =>
+        item.id === listId
+            ? {
+                ...item,
+                tasks: item.tasks.map(currentTask =>
+                    currentTask.id === taskId
+                        ? { ...currentTask, text }
+                        : currentTask
+                )
+            }
+            : item
+    );
+
+    if (!saveTasks(nextLists, activeListId)) return false;
+
+    lists = nextLists;
+
+    return true;
+}
+
+// Open the inline task editor
+function openTaskEditor(listId, taskId, element) {
+    if (!storageWritable || listId !== activeListId) return;
+
+    const list = lists.find(item => item.id === listId);
+    const task = list?.tasks.find(item => item.id === taskId);
+
+    if (!task) return;
+
+    // Create the editing form
+    const form = document.createElement("form");
+    form.className = "task-edit-form";
+    form.noValidate = true;
+
+    // Create the text input
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "task-edit-input";
+    input.value = task.text;
+    input.required = true;
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Edit task name");
+
+    // Create the error message
+    const error = document.createElement("p");
+    error.className = "task-edit-error";
+    error.id = `edit-error-${taskId}`;
+    error.hidden = true;
+    error.setAttribute("role", "alert");
+
+    input.setAttribute("aria-describedby", error.id);
+
+    // Create the Save button
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.className = "save-edit-btn";
+    saveButton.textContent = "Save";
+
+    // Create the Cancel button
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "cancel-edit-btn";
+    cancelButton.textContent = "Cancel";
+
+    // Restore the normal task row
+    function closeEditor() {
+        const currentList = lists.find(item => item.id === listId);
+        const currentTask = currentList?.tasks.find(
+            item => item.id === taskId
+        );
+
+        if (!currentTask || !element.isConnected) return;
+
+        const replacement = createTaskElement(currentTask, listId);
+
+        element.replaceWith(replacement);
+        replacement.querySelector(".edit-btn").focus();
+    }
+
+    // Save changes
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const newText = validateInput(input, error);
+
+        if (!newText) return;
+
+        if (editTask(listId, taskId, newText)) {
+            closeEditor();
+        }
+    });
+
+    // Cancel changes
+    cancelButton.addEventListener("click", closeEditor);
+
+    // Clear error while typing
+    input.addEventListener("input", () => {
+        clearError(input, error);
+    });
+
+    // Press Escape to cancel
+    form.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeEditor();
+        }
+    });
+
+    form.append(input, error, saveButton, cancelButton);
+
+    element.replaceChildren(form);
+
+    input.focus();
+    input.select();
+}
 /* 06. Rendering */
 function updateTaskCounter() {
     const list = getActiveList();
@@ -300,26 +427,52 @@ function updateTaskCounter() {
 }
 function createTaskElement(task, listId) {
     const li = document.createElement("li");
+
+    // Completion checkbox
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
     checkbox.setAttribute("aria-label", `Complete ${task.text}`);
+
+    // Task text
     const text = document.createElement("span");
     text.className = "task-text";
     text.textContent = task.text;
     text.classList.toggle("completed", task.completed);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "delete-btn";
-    button.textContent = "Delete";
-    button.setAttribute("aria-label", `Delete ${task.text}`);
+
+    // Edit button
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-btn";
+    editButton.textContent = "Edit";
+    editButton.disabled = !storageWritable;
+    editButton.setAttribute("aria-label", `Edit ${task.text}`);
+
+    // Delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-btn";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
+
+    // Complete task
     checkbox.addEventListener("change", () => {
         toggleTask(listId, task.id, checkbox.checked, text);
     });
-    button.addEventListener("click", () => {
-        deleteTask(listId, task.id, li, button, checkbox);
+
+    // Edit task
+    editButton.addEventListener("click", () => {
+        openTaskEditor(listId, task.id, li);
     });
-    li.append(checkbox, text, button);
+
+    // Delete task
+    deleteButton.addEventListener("click", () => {
+        editButton.disabled = true;
+        deleteTask(listId, task.id, li, deleteButton, checkbox);
+    });
+
+    li.append(checkbox, text, editButton, deleteButton);
+
     return li;
 }
 function displayTasks() {
